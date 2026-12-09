@@ -75,14 +75,25 @@ input:disabled,select:disabled{
 .status.info{color:#0000ff;border-color:#0000ff}
 .status.error{color:#ff0000;border-color:#ff0000}
 .status.warning{color:#ff7f00;border-color:#ff7f00}
-.chart-wrap{
-  overflow-x:auto;overflow-y:hidden;
+.chart-wrap {
+  overflow-x:auto;
   background:rgba(5,12,22,.82);
-  border:1px solid var(--line);border-radius:10px;
-  margin-top:15px;overscroll-behavior:auto;
-  touch-action:pan-x pan-y;
+  border:1px solid var(--line);
+  border-radius:10px;
+  margin-top:15px;
 }
-.chart-wrap svg{display:block;width:1100px;min-width:1100px;max-width:none;height:auto}
+
+.chart-wrap svg {
+  display:block;
+  width:100%;
+  min-width:0;
+  height:auto;
+}
+
+#chart {
+  width:100%;
+  box-sizing:border-box;
+}
 .legend{font-size:12px;color:var(--muted);margin-top:12px}
 .gold{color:var(--gold)}
 .empty{padding:25px;color:var(--muted);text-align:center}
@@ -181,6 +192,25 @@ th{color:var(--muted);position:sticky;top:0;background:#142238;z-index:2}
   .videos-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* GRÁFICA RESPONSIVE: ELIMINAR SCROLL HORIZONTAL */
+
+#chart {
+  display:block;
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  overflow:hidden;
+  box-sizing:border-box;
+}
+
+#chart svg {
+  display:block;
+  width:100% !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  height:auto !important;
 }
 </style>
 </head>
@@ -1161,7 +1191,7 @@ if(isToday){
     }
 
     samples=[];
-    setStatus("Consultando efemérides de Swiss Ephemeris…");
+    setStatus("Consultando efemérides…");
 
     for(let i=0;i<dates.length;i+=3){
       const batch=dates.slice(i,i+3);
@@ -1215,7 +1245,7 @@ if(!vpnDetected){
       "error"
     );
 
-    $("chart").innerHTML='<div class="empty">No se pudo generar la gráfica. Comprueba la conexión con el motor Swiss Ephemeris.</div>';
+    $("chart").innerHTML='<div class="empty">No se pudo generar la gráfica. Comprueba la conexión con el servidor.</div>';
     $("results").innerHTML='<div class="empty">No hay resultados disponibles.</div>';
 
   }finally{
