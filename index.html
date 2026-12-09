@@ -627,8 +627,7 @@ async function initRealClock(){
     };
 
     CLOCK_WARNING_MESSAGE =
-      "No ha sido posible obtener la hora mediante Internet. " +
-      "Se está utilizando la hora local del dispositivo.";
+      "No se pudo sincronizar la fecha y hora online. Utilizando fecha y hora del dispositivo.";
 
     clearTimeout(timeout);
 
@@ -719,7 +718,7 @@ function showVPNWarning(result){
   }
 
   setStatus(
-    "Cálculo terminado. "+warnings.join(" · "),
+    "Cálculo finalizado. "+warnings.join(" · "),
     "error"
   );
 
@@ -1206,7 +1205,7 @@ if(!vpnDetected){
   if(CLOCK_WARNING_MESSAGE){
 
     setStatus(
-      "Cálculo terminado. "+CLOCK_WARNING_MESSAGE,
+      "Cálculo finalizado. "+CLOCK_WARNING_MESSAGE,
       "warning"
     );
 
