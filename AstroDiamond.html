@@ -1,0 +1,1056 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.cdnfonts.com/css/product-sans" rel="stylesheet">
+<title>Los astros ahora</title>
+<link rel="icon" href="https://raw.githubusercontent.com/IMAGESARCH/Transitopro/refs/heads/main/Tr%C3%A1nsito.png">
+
+<style>
+:root{
+  color-scheme:dark;--glass-appearance:dark;--glass-accent:#4b9eff;
+  --glass-font:"Product Sans",sans-serif;
+  --bg:#070d18;--text:#f2f6ff;--muted:#9eafc2;
+  --panel:rgba(15,27,45,.62);--line:rgba(180,210,255,.18);--gold:#d9ad58;
+}
+*{box-sizing:border-box}
+html,body{width:100%;min-width:0;margin:0;overscroll-behavior:none}
+body{
+  padding:20px;color:var(--text);font-family:"Product Sans",sans-serif;
+  background:linear-gradient(rgba(3,5,18,.48),rgba(3,5,18,.62)),
+  url("https://gazeta-n1.ru/upload/iblock/d61/klq3d2lm68o1cabv6pyi74dh8dirbv82.jpg") center center/cover fixed no-repeat;
+}
+main{width:100%;max-width:1100px;min-width:0;margin:0 auto}
+h1{font-size:27px;margin:12px 0 5px;text-align:center}
+h2{font-size:18px;margin:0 0 12px}
+h5{font-size:13px;font-weight:400;text-align:justify;color:var(--muted);margin:0 0 12px}
+p{color:var(--muted);text-align:justify;line-height:1.5}
+a{color:#8fc5ff}
+.panel{
+  position:relative;overflow:visible;background:var(--panel);
+  border:1px solid var(--line);border-radius:15px;padding:18px;margin:16px 0;
+  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
+}
+.logo-header{position:relative;isolation:isolate;display:flow-root;width:100%;padding:20px 0 10px;margin-top:-20px}
+.logo-header:before{content:"";position:absolute;z-index:0;top:0;left:50%;transform:translateX(-50%);width:100vw;height:100%;pointer-events:none;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);mask-image:linear-gradient(to bottom,black 0%,rgba(0,0,0,.8) 45%,rgba(0,0,0,.35) 75%,transparent 100%)}
+.header-logo{position:relative;z-index:1;display:block;width:50%;max-width:50%;height:auto;object-fit:contain;margin:0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+input,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(180,210,255,.24);background:rgba(35,55,85,.3);color:#f2f6ff;font:inherit;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+select:focus,input:focus{outline:none;border-color:rgba(125,185,255,.65);box-shadow:0 0 0 3px rgba(75,158,255,.13)}
+select option{background:#111a2c;color:#f2f6ff}
+button,glass-button{font-family:inherit}
+.actions,.period{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:14px}
+.period>div{min-width:125px}
+.frequency-control,.smoothing-control{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.frequency-control select{width:auto}
+glass-button{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:42px;padding:0 16px;border-radius:12px;cursor:pointer;
+  touch-action:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  -webkit-touch-callout:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+.period > glass-button img{
+  width:20px;height:20px;object-fit:contain;display:block;flex:0 0 20px;
+}
+glass-button:active{transform:scale(.97)}
+glass-button[disabled],
+glass-switch[disabled]{
+  opacity:.35!important;
+  filter:grayscale(.8);
+  pointer-events:none!important;
+  cursor:not-allowed!important;
+  transition:opacity .25s ease,filter .25s ease;
+}
+input:disabled,select:disabled{
+  opacity:.4;filter:grayscale(.7);cursor:not-allowed;
+}
+.status{background:rgba(7,15,28,.72);border:1px solid transparent;border-radius:9px;padding:12px;margin-top:14px;font-size:13px}
+.status.success{color:#00ff00;border-color:#00ff00}
+.status.info{color:#0000ff;border-color:#0000ff}
+.status.error{color:#ff0000;border-color:#ff0000}
+.status.warning{color:#ff7f00;border-color:#ff7f00}
+.chart-wrap{
+  overflow-x:auto;overflow-y:hidden;
+  background:rgba(5,12,22,.82);
+  border:1px solid var(--line);border-radius:10px;
+  margin-top:15px;overscroll-behavior:auto;
+  touch-action:pan-x pan-y;
+}
+.chart-wrap svg{display:block;width:1100px;min-width:1100px;max-width:none;height:auto}
+.legend{font-size:12px;color:var(--muted);margin-top:12px}
+.gold{color:var(--gold)}
+.empty{padding:25px;color:var(--muted);text-align:center}
+.results-scroll{max-height:60vh;overflow:auto;overscroll-behavior:contain;border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:520px}
+td,th{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);position:sticky;top:0;background:#142238;z-index:2}
+.ad-container{width:100%;display:block;text-align:center}
+.ad-container>summary{display:block;padding:10px;text-align:center;color:gray;cursor:pointer;list-style:none;font-size:13px}
+.ad-container>summary::-webkit-details-marker{display:none}
+.ad-container>summary:before{content:"▶";display:inline-block;margin-right:8px;transition:transform .2s}
+.ad-container[open]>summary:before{transform:rotate(90deg)}
+.ad-container[open]>summary:after{content:"Ocultar publicidad"}
+.ad-container:not([open])>summary:after{content:"Mostrar publicidad"}
+.contenido-script{width:100%;display:flex;justify-content:center}
+.mini-browser{width:300px;height:250px;border:1px solid #ccc;overflow:hidden}
+.mini-browser iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:600px){
+  body{padding:10px}
+  main{max-width:none}
+  .panel{padding:13px}
+  h1{font-size:23px}
+  .header-logo{width:65%;max-width:65%}
+}
+
+#ultimos-videos {
+  width: 100%;
+  font-family: "Product Sans", sans-serif;
+}
+
+#ultimos-videos .video-card {
+  background: rgba(15,27,45,.45);
+  border: 1px solid rgba(180,210,255,.15);
+  border-radius: 12px;
+  padding: 9px;
+  transition: transform .2s ease, background .2s ease;
+}
+
+#ultimos-videos .video-card:active {
+  transform: scale(.98);
+}
+
+.videos-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.video-card {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.video-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #111;
+}
+
+.video-thumb img,
+.video-thumb iframe {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 0;
+}
+
+.video-thumb .play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: white;
+  font-size: 35px;
+  text-shadow: 0 2px 8px #000;
+  background: #0002;
+}
+
+.video-title {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: inherit;
+}
+
+.video-date {
+  font-size: 12px;
+  opacity: .65;
+  margin-top: 5px;
+}
+
+@media (max-width: 750px) {
+  .videos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+  <div class="logo-header">
+    <img class="header-logo" src="https://raw.githubusercontent.com/IMAGESARCH/AstroDiamond/refs/heads/main/AstroDiamondLOGO.png" alt="AstroDiamond">
+  </div>
+
+  <details class="ad-container" open>
+    <summary></summary>
+    <div class="contenido-script">
+      <div class="mini-browser">
+        <iframe id="viewport" title="Contenido incrustado"></iframe>
+      </div>
+    </div>
+  </details>
+
+  <h1>Los Astros ahora</h1>
+  <p>Esta herramienta muestra los aspectos que se forman actualmente entre los planetas del cielo. La gráfica representa una ventana de siete días: tres días antes y tres días después del instante. La línea roja vertical indica el momento actual, mientras la azul solo representa el día buscado, este último marca las 12 del mediodía. Los planetas retrógrados se indican con una franja inferior blanca. La interpretación podrá especularla en los vídeos del pie de esta página.<br><br>Un proyecto de <a href="https://oracleweb.netlify.app/">Oracle Web</a>.<br><br><font size="30"><a href="https://oracleweb-gvtransit.netlify.app/">IR A GRÁFICO DE TRÁNSITOS INDIVIDUAL</a></font></p>
+
+  <glass-surface class="panel" radius="15" material="regular" appearance="dark" refraction="24" bezel="12" dispersion="0.12" specular="0.7" tint="rgba(30,65,100,0.12)" interactive style="display:block;padding:18px;margin:16px 0;">
+
+    <h2>GRÁFICA DE ASPECTOS PLANETARIOS ACTUALES</h2>
+    <h5>Periodo de siete días.</h5>
+
+    <div class="period">
+      <glass-button id="previous" title="Retroceder una semana">
+        <img src="https://img.icons8.com/ios-filled/ffffff/10000/double-left.png" height="20" width="auto">
+      </glass-button>
+
+      <glass-button id="previousDay" title="Retroceder un día">
+        <img src="https://img.icons8.com/ios-filled//ffffff/10000/back.png" height="20" width="auto">
+      </glass-button>
+
+      <div>
+        <label>Fecha a consultar</label>
+        <input type="date" id="startDate">
+      </div>
+
+      <glass-button id="nextDay" title="Avanzar un día">
+        <img src="https://img.icons8.com/ios-filled/ffffff/10000/forward--v1.png" height="20" width="auto">
+      </glass-button>
+
+      <glass-button id="next" title="Avanzar una semana">
+        <img src="https://img.icons8.com/ios-filled/ffffff/10000/double-right.png" height="20" width="auto">
+      </glass-button>
+
+      <glass-button id="today" title="Ir al día actual">
+        <img src="https://img.icons8.com/ios-glyphs/ffffff/10000/final-state.png" height="20" width="auto">
+      </glass-button>
+    </div>
+
+    <div class="period">
+      <div>
+        <label for="orb">Orbe máximo</label>
+        <select id="orb">
+          <option value="1" selected>1°</option>
+        </select>
+      </div>
+
+      <div class="frequency-control">
+        <label for="step">Frecuencia de actualización</label>
+        <select id="step">
+          <option value="1">Cada hora</option>
+          <option value="12" selected>Cada 12 horas</option>
+        </select>
+      </div>
+
+      <div class="smoothing-control">
+        <label>Suavizado de gráfica</label>
+        <glass-switch id="graphSmoothing" checked aria-label="Activar suavizado de gráfica"></glass-switch>
+      </div>
+      
+            <glass-button id="calculate">
+        <span class="glass-button-label">Calcular aspectos</span>
+      </glass-button>
+
+      <glass-button id="refresh">
+        <span class="glass-button-label">Actualizar</span>
+      </glass-button>
+    </div>
+
+    <div id="status" class="status info">Preparando el cálculo de las posiciones planetarias…</div>
+
+    <div class="legend">
+      <span class="gold">Gráfica</span> · Periodo de siete días
+    </div>
+
+    <div id="chart" class="chart-wrap">
+      <div class="empty">Calculando posiciones planetarias…</div>
+    </div>
+
+    <p class="legend">Cada fila representa un aspecto entre dos planetas. La curva muestra cómo evoluciona el orbe durante el periodo. La zona blanca inferior indica que el planeta aspectante está retrógrado.
+
+  </glass-surface>
+
+  <glass-surface class="panel" radius="15" material="regular" appearance="dark" refraction="24" bezel="12" dispersion="0.12" specular="0.7" tint="rgba(30,65,100,0.12)" interactive style="display:block;padding:18px;margin:16px 0;">
+    <h2>Aspectos activos</h2>
+    <div class="results-scroll">
+      <div id="results" class="empty">Esperando el cálculo…</div>
+    </div>
+  </glass-surface>
+  
+<glass-surface
+  id="ultimos-videos"
+  class="panel"
+  radius="15"
+  material="regular"
+  appearance="dark"
+  refraction="24"
+  bezel="12"
+  dispersion="0.12"
+  specular="0.7"
+  tint="rgba(30,65,100,0.12)"
+  interactive
+  style="display:block;padding:18px;margin:16px 0;"
+>
+  <h2>Canal recomendado</h2>
+
+  <h5>Los cinco vídeos más recientes del canal de YouTube "Sueño de Sabiduría":</h5>
+
+  <div class="videos-grid" id="videos-grid">
+    <div class="empty">Cargando últimos vídeos…</div>
+  </div>
+</glass-surface>
+
+</main>
+
+<script>
+"use strict";
+
+const API = "https://swiss-ephemeris-engine.onrender.com";
+
+const PLANETS = [
+  "Moon","Sun","Mercury","Venus","Mars",
+  "Jupiter","Saturn","Uranus","Neptune","Pluto"
+];
+
+const NAMES = {
+  Sun:"Sol",Moon:"Luna",Mercury:"Mercurio",Venus:"Venus",Mars:"Marte",
+  Jupiter:"Júpiter",Saturn:"Saturno",Uranus:"Urano",Neptune:"Neptuno",Pluto:"Plutón"
+};
+
+const ASPECTS = [
+  {name:"Conjunción",angle:0},
+  {name:"Sextil",angle:60},
+  {name:"Cuadratura",angle:90},
+  {name:"Trígono",angle:120},
+  {name:"Oposición",angle:180}
+];
+
+const ASPECT_COLORS = {
+  "Conjunción":"#ffff00","Oposición":"#ff7f00","Cuadratura":"#ff0000",
+  "Sextil":"#00ff00","Trígono":"#00ff00"
+};
+
+const PLANET_COLORS = {
+  Sun:"#ffff00",Moon:"#ffffff",Mercury:"#ff7f00",Venus:"#00ff00",
+  Mars:"#ff0000",Jupiter:"#00ffff",Saturn:"#ff0000",Uranus:"#4d8dff",
+  Neptune:"#ff00ff",Pluto:"#ef5f00"
+};
+
+const PLANET_SYMBOLS = {
+  Sun:"https://commons.wikimedia.org/wiki/Special:FilePath/Sun_symbol_(fixed_width).svg",
+  Moon:"https://commons.wikimedia.org/wiki/Special:FilePath/Moon_symbol_crescent.svg",
+  Mercury:"https://commons.wikimedia.org/wiki/Special:FilePath/Mercury_symbol.svg",
+  Venus:"https://commons.wikimedia.org/wiki/Special:FilePath/Venus_symbol.svg",
+  Mars:"https://commons.wikimedia.org/wiki/Special:FilePath/Male_symbol.svg",
+  Jupiter:"https://commons.wikimedia.org/wiki/Special:FilePath/Jupiter_symbol.svg",
+  Saturn:"https://commons.wikimedia.org/wiki/Special:FilePath/Saturn_symbol.svg",
+  Uranus:"https://commons.wikimedia.org/wiki/Special:FilePath/Uranus_monogram.svg",
+  Neptune:"https://commons.wikimedia.org/wiki/Special:FilePath/Neptune_symbol.svg",
+  Pluto:"https://upload.wikimedia.org/wikipedia/commons/1/13/Pluto_symbol_%28southern_Europe%29.svg"
+};
+
+const ASPECT_SYMBOLS = {
+  "Conjunción":"https://upload.wikimedia.org/wikipedia/commons/archive/6/64/20240621235311%21Conjunction_symbol.svg",
+  "Sextil":"https://commons.wikimedia.org/wiki/Special:FilePath/Sextile_symbol.svg",
+  "Cuadratura":"https://commons.wikimedia.org/wiki/Special:FilePath/Square_symbol.svg",
+  "Trígono":"https://commons.wikimedia.org/wiki/Special:FilePath/Trine_symbol.svg",
+  "Oposición":"https://upload.wikimedia.org/wikipedia/commons/archive/2/24/20240621234742%21Opposition_symbol.svg"
+};
+
+const VISUAL_MAX_ORB = 1;
+const $ = id => document.getElementById(id);
+
+let samples = [];
+let calculating = false;
+let lastRows = [];
+let calculationStart = null;
+
+/* BLOQUEO DE CONTROLES */
+
+const CONTROL_IDS = [
+  "calculate","refresh","previous","previousDay",
+  "nextDay","next","today","startDate","orb","step",
+  "graphSmoothing"
+];
+
+function setControlsDisabled(disabled){
+  CONTROL_IDS.forEach(id=>{
+    const element=$(id);
+    if(!element) return;
+
+    if(element.tagName.includes("-")){
+      if(disabled){
+        element.setAttribute("disabled","");
+        element.setAttribute("aria-disabled","true");
+      }else{
+        element.removeAttribute("disabled");
+        element.removeAttribute("aria-disabled");
+      }
+    }else{
+      element.disabled=disabled;
+    }
+  });
+}
+
+function setStatus(message,type="info"){
+  $("status").textContent=message;
+  $("status").className="status "+type;
+}
+
+function normalize(angle){
+  return ((angle%360)+360)%360;
+}
+
+function difference(a,b){
+  const d=Math.abs(normalize(a)-normalize(b));
+  return Math.min(d,360-d);
+}
+
+async function requestJSON(url){
+  const response=await fetch(url,{cache:"no-store"});
+  if(!response.ok) throw new Error("Error de API: HTTP "+response.status);
+  return response.json();
+}
+
+/* INTERPRETACIÓN DE SWISS EPHEMERIS */
+
+function planetMap(json){
+  const source=json.planets||json.data?.planets||json.positions||json.data?.positions||json;
+  const result={};
+
+  if(Array.isArray(source)){
+    source.forEach(p=>{
+      const key=p.name||p.planet||p.body;
+      if(key) result[key]=p;
+    });
+  }else if(source&&typeof source==="object"){
+    Object.entries(source).forEach(([key,value])=>{
+      if(value&&typeof value==="object") result[key]=value;
+    });
+  }
+
+  return result;
+}
+
+function readPlanet(map,name){
+  const aliases={
+    Sun:["Sun","sun","Sol"],Moon:["Moon","moon","Luna"],Mercury:["Mercury","mercury"],
+    Venus:["Venus","venus"],Mars:["Mars","mars"],Jupiter:["Jupiter","jupiter"],
+    Saturn:["Saturn","saturn"],Uranus:["Uranus","uranus"],Neptune:["Neptune","neptune"],
+    Pluto:["Pluto","pluto"]
+  };
+
+  const p=(aliases[name]||[name]).map(key=>map[key]).find(Boolean);
+  if(!p) return null;
+
+  const longitude=Number(p.longitude??p.lon??p.ecliptic_longitude);
+
+  const rawSpeed=p.speed_longitude??p.longitude_speed??p.speed;
+  const parsedSpeed=Number(rawSpeed);
+  const hasValidSpeed=rawSpeed!==undefined&&rawSpeed!==null&&rawSpeed!==""&&Number.isFinite(parsedSpeed);
+
+  if(!Number.isFinite(longitude)) return null;
+
+  const rawRetro=p.is_retrograde??p.retrograde;
+  const flagRetro=rawRetro===true||rawRetro===1||rawRetro==="1"||rawRetro==="true";
+
+  return {
+    longitude:normalize(longitude),
+    speed:hasValidSpeed?parsedSpeed:null,
+    retrograde:hasValidSpeed?parsedSpeed<0:flagRetro
+  };
+}
+
+async function calculateTransit(datetime){
+  const url=API+"/v1/planets?datetime="+encodeURIComponent(datetime)+"&tropical=true";
+  const json=await requestJSON(url);
+  const map=planetMap(json);
+  const result={};
+
+  PLANETS.forEach(name=>{
+    const p=readPlanet(map,name);
+    if(p) result[name]=p;
+  });
+
+  if(Object.keys(result).length<2){
+    throw new Error("La respuesta de la API no contiene suficientes posiciones planetarias reconocibles.");
+  }
+
+  return result;
+}
+
+/* ASPECTOS ENTRE PARES ÚNICOS DE PLANETAS */
+
+function buildRows(data,maxOrb){
+  const rows=[];
+
+  for(let i=0;i<PLANETS.length;i++){
+    for(let j=i+1;j<PLANETS.length;j++){
+      const planet1=PLANETS[i];
+      const planet2=PLANETS[j];
+
+      ASPECTS.forEach(aspect=>{
+        const points=data.map((sample,index)=>{
+          const p1=sample.planets[planet1];
+          const p2=sample.planets[planet2];
+
+          if(!p1||!p2){
+            return {
+              index,
+              orb:Infinity,
+              retrograde1:false,
+              retrograde2:false
+            };
+          }
+
+          const separation=difference(p1.longitude,p2.longitude);
+
+          return {
+            index,
+            orb:Math.abs(separation-aspect.angle),
+            retrograde1:p1.retrograde===true,
+            retrograde2:p2.retrograde===true
+          };
+        });
+
+        if(points.some(point=>point.orb<=maxOrb)){
+          rows.push({
+            id:planet1+"|"+aspect.name+"|"+planet2,
+            planet1,
+            aspect:aspect.name,
+            planet2,
+            points
+          });
+        }
+      });
+    }
+  }
+
+  rows.sort((a,b)=>{
+    const minA=Math.min(...a.points.map(p=>p.orb));
+    const minB=Math.min(...b.points.map(p=>p.orb));
+    return minA-minB;
+  });
+
+  return rows;
+}
+
+/* CURVAS SVG */
+
+function createSVGColorFilter(id,color){
+  const hex=color.replace("#","");
+  const r=parseInt(hex.slice(0,2),16)/255;
+  const g=parseInt(hex.slice(2,4),16)/255;
+  const b=parseInt(hex.slice(4,6),16)/255;
+
+  return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 0 0 0 0 1 0"/></filter>`;
+}
+
+function svgSymbol(name,x,y,size,type="planet"){
+  const source=type==="aspect"?ASPECT_SYMBOLS[name]:PLANET_SYMBOLS[name];
+  if(!source) return "";
+
+  const filterId=type==="aspect"
+    ?"aspect-"+Object.keys(ASPECT_COLORS).indexOf(name)
+    :"planet-"+name;
+
+  return `<image href="${source}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet" filter="url(#${filterId})"/>`;
+}
+
+function buildCurvePath(segment,x,py,style){
+  const points=segment.map(point=>({x:x(point.index),y:py(point)}));
+  let path=`M ${points[0].x} ${points[0].y}`;
+
+  if(style==="exact"){
+    for(let i=1;i<points.length;i++){
+      path+=` L ${points[i].x} ${points[i].y}`;
+    }
+    return path;
+  }
+
+  for(let i=0;i<points.length-1;i++){
+    const p0=points[Math.max(0,i-1)];
+    const p1=points[i];
+    const p2=points[i+1];
+    const p3=points[Math.min(points.length-1,i+2)];
+
+    const c1={x:p1.x+(p2.x-p0.x)/6,y:p1.y+(p2.y-p0.y)/6};
+    const c2={x:p2.x-(p3.x-p1.x)/6,y:p2.y-(p3.y-p1.y)/6};
+
+    const minY=Math.min(p1.y,p2.y);
+    const maxY=Math.max(p1.y,p2.y);
+
+    c1.y=Math.max(minY,Math.min(maxY,c1.y));
+    c2.y=Math.max(minY,Math.min(maxY,c2.y));
+
+    path+=` C ${c1.x} ${c1.y} ${c2.x} ${c2.y} ${p2.x} ${p2.y}`;
+  }
+
+  return path;
+}
+
+function renderChart(data,rows,maxOrb,isToday){
+  if(!rows.length){
+    $("chart").innerHTML='<div class="empty">No hay aspectos dentro del orbe seleccionado durante estos siete días.</div>';
+    return;
+  }
+
+  const width=1100,left=175,right=25,top=35,rowHeight=75,bottom=42;
+  const plotWidth=width-left-right;
+  const height=top+rows.length*rowHeight+bottom;
+  const x=i=>left+i/(data.length-1)*plotWidth;
+  const centerIndex=72/Number($("step").value);
+  const centerX=x(centerIndex);
+
+  const aspectColors={
+    "Conjunción":"#F5D32F","Oposición":"#F28C28","Cuadratura":"#E53935",
+    "Sextil":"#35A853","Trígono":"#35A853"
+  };
+
+  let svg=`<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg"><defs>`;
+
+  Object.entries(PLANET_COLORS).forEach(([planet,color])=>{
+    svg+=createSVGColorFilter("planet-"+planet,color);
+  });
+
+  Object.entries(aspectColors).forEach(([aspect,color])=>{
+    svg+=createSVGColorFilter("aspect-"+Object.keys(ASPECT_COLORS).indexOf(aspect),color);
+  });
+
+  rows.forEach((row,index)=>{
+    const color=PLANET_COLORS[row.planet1]||"#d9ad58";
+
+    svg+=`<linearGradient id="direct${index}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".65"/><stop offset="55%" stop-color="${color}" stop-opacity=".24"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient>
+    <linearGradient id="retro${index}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity=".7"/><stop offset="45%" stop-color="${color}" stop-opacity=".45"/><stop offset="100%" stop-color="#fff" stop-opacity=".88"/></linearGradient>`;
+
+const stops=row.points.map(point=>{
+  const isRetrograde=point.retrograde1===true;
+
+  return `<stop offset="${point.index/(data.length-1)*100}%" stop-color="#fff" stop-opacity="${isRetrograde?1:0}"/>`;
+}).join("");
+
+    svg+=`<linearGradient id="retroMaskGradient${index}" gradientUnits="userSpaceOnUse" x1="${left}" y1="0" x2="${width-right}" y2="0">${stops}</linearGradient>
+    <mask id="retroMask${index}" maskUnits="userSpaceOnUse" x="${left}" y="${top}" width="${plotWidth}" height="${height}" style="mask-type:alpha"><rect x="${left}" y="${top}" width="${plotWidth}" height="${height}" fill="url(#retroMaskGradient${index})"/></mask>
+    <linearGradient id="retroWhite${index}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="55%" stop-color="#fff" stop-opacity=".25"/><stop offset="100%" stop-color="#fff" stop-opacity=".88"/></linearGradient>`;
+  });
+
+  svg+=`<filter id="transitGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+
+  /* Guías verticales y etiquetas de fecha local */
+  for(let day=0;day<=6;day++){
+    const xx=left+day/6*plotWidth;
+    const sample=data[Math.min(data.length-1,Math.round(day/6*(data.length-1)))];
+    const date=new Date(sample.datetime);
+
+    svg+=`<line x1="${xx}" y1="${top}" x2="${xx}" y2="${height-bottom}" stroke="#263649" stroke-width="1"/>
+    <text x="${xx}" y="${height-12}" text-anchor="middle" fill="${day===3?"#F5D32F":"#9eafc2"}" font-size="${day===3?18:12}" font-weight="${day===3?700:400}">${String(date.getDate()).padStart(2,"0")}/${String(date.getMonth()+1).padStart(2,"0")}</text>`;
+  }
+
+  rows.forEach((row,rowIndex)=>{
+    const y=top+rowIndex*rowHeight;
+    const base=y+56;
+    const amplitude=70;
+    const color=PLANET_COLORS[row.planet1]||"#d9ad58";
+    const py=point=>base-(1-point.orb/VISUAL_MAX_ORB)*amplitude;
+
+    svg+=`<line x1="${left}" y1="${base}" x2="${width-right}" y2="${base}" stroke="#29394b" stroke-width="1"/>
+    ${svgSymbol(row.planet1,10,y+5,40)}
+    ${svgSymbol(row.aspect,52,y+8,27,"aspect")}
+    ${svgSymbol(row.planet2,85,y+8,27)}`;
+
+    const visibleLimit=Math.min(maxOrb,VISUAL_MAX_ORB);
+
+    const peakPoint=row.points.reduce((best,point)=>{
+      if(!Number.isFinite(point.orb)||point.orb>visibleLimit) return best;
+      return !best||point.orb<best.orb?point:best;
+    },null);
+
+    const glowActive=isToday&&!!peakPoint&&Math.abs(peakPoint.index-centerIndex)<=0.5;
+
+    let segment=[],previousPoint=null;
+
+    function flushSegment(){
+      if(segment.length<2){
+        segment=[];
+        return;
+      }
+
+      const path=buildCurvePath(segment,x,py,$("graphSmoothing").checked?"verySmooth":"exact");
+      const area=path+` L ${x(segment[segment.length-1].index)} ${base} L ${x(segment[0].index)} ${base} Z`;
+
+      svg+=`<path d="${area}" fill="url(#direct${rowIndex})" stroke="none"/>
+      <path d="${area}" fill="url(#retroWhite${rowIndex})" mask="url(#retroMask${rowIndex})" stroke="none"/>`;
+
+      if(glowActive){
+        svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#transitGlow)" opacity="1"/>`;
+      }
+
+      segment.forEach(point=>{
+        if(point.orb<0.01){
+          svg+=`<circle cx="${x(point.index)}" cy="${py(point)}" r="5" fill="${color}"/>`;
+        }
+      });
+
+      segment=[];
+    }
+
+    row.points.forEach(point=>{
+      const visible=point.orb<=visibleLimit;
+
+      if(visible){
+        if(!segment.length&&previousPoint&&Number.isFinite(previousPoint.orb)&&previousPoint.orb>visibleLimit){
+          const t=(visibleLimit-previousPoint.orb)/(point.orb-previousPoint.orb);
+
+          segment.push({
+            index:previousPoint.index+t*(point.index-previousPoint.index),
+            orb:visibleLimit,
+            retrograde1:point.retrograde1,
+            retrograde2:point.retrograde2
+          });
+        }
+
+        segment.push(point);
+
+      }else{
+        if(segment.length&&previousPoint&&Number.isFinite(previousPoint.orb)&&previousPoint.orb<=visibleLimit&&Number.isFinite(point.orb)){
+          const t=(visibleLimit-previousPoint.orb)/(point.orb-previousPoint.orb);
+
+          segment.push({
+            index:previousPoint.index+t*(point.index-previousPoint.index),
+            orb:visibleLimit,
+            retrograde1:previousPoint.retrograde1,
+            retrograde2:previousPoint.retrograde2
+          });
+        }
+
+        flushSegment();
+      }
+
+      previousPoint=point;
+    });
+
+    flushSegment();
+
+    if(glowActive&&peakPoint){
+      svg+=`<circle cx="${x(peakPoint.index)}" cy="${py(peakPoint)}" r="6" fill="${color}" filter="url(#transitGlow)"/>`;
+    }
+  });
+
+  const markerColor=isToday?"#ff3030":"#4b9eff";
+
+  svg+=`<line x1="${centerX}" y1="0" x2="${centerX}" y2="${height-bottom}" stroke="${markerColor}" stroke-width="2" opacity=".9"/></svg>`;
+
+  $("chart").innerHTML=svg;
+}
+
+/* TABLA: SOLO ASPECTOS ACTIVOS EN EL PUNTO CENTRAL */
+
+function renderResults(rows){
+  const currentIndex=Math.round(72/Number($("step").value));
+  const visibleLimit=Number($("orb").value);
+
+  const active=rows.map(row=>({
+    ...row,
+    currentOrb:row.points[currentIndex]?.orb??Infinity
+  }))
+  .filter(row=>row.currentOrb<=visibleLimit)
+  .sort((a,b)=>a.currentOrb-b.currentOrb);
+
+  if(!active.length){
+    $("results").innerHTML='<div class="empty">No hay aspectos dentro del orbe de 1° en el instante central.</div>';
+    return;
+  }
+
+  $("results").innerHTML=`<table><thead><tr><th>Planeta 1</th><th>Aspecto</th><th>Planeta 2</th><th>Orbe actual</th></tr></thead><tbody>
+  ${active.map(row=>`<tr>
+    <td style="color:${PLANET_COLORS[row.planet1]}">${NAMES[row.planet1]}</td>
+    <td style="color:${ASPECT_COLORS[row.aspect]}">${row.aspect}</td>
+    <td style="color:${PLANET_COLORS[row.planet2]}">${NAMES[row.planet2]}</td>
+    <td>${row.currentOrb.toFixed(2)}°</td>
+  </tr>`).join("")}</tbody></table>`;
+}
+
+/* FECHAS Y NAVEGACIÓN */
+
+function getRealDateString(){
+  const date=new Date();
+  const year=date.getFullYear();
+  const month=String(date.getMonth()+1).padStart(2,"0");
+  const day=String(date.getDate()).padStart(2,"0");
+  return `${year}-${month}-${day}`;
+}
+
+function shiftDate(dateValue,days){
+  const date=dateValue instanceof Date
+    ?new Date(dateValue)
+    :new Date(`${dateValue}T12:00:00`);
+
+  date.setDate(date.getDate()+days);
+  return date;
+}
+
+function navigateDate(days){
+  if(calculating) return;
+
+  const input=$("startDate");
+  const currentDate=input.value||getRealDateString();
+  const newDate=shiftDate(currentDate,days);
+
+  const year=newDate.getFullYear();
+  const month=String(newDate.getMonth()+1).padStart(2,"0");
+  const day=String(newDate.getDate()).padStart(2,"0");
+
+  input.value=`${year}-${month}-${day}`;
+  calculate();
+}
+
+/* CÁLCULO DEL PERIODO: 72 H ANTES Y 72 H DESPUÉS */
+
+async function calculate(){
+  if(calculating) return;
+
+  calculating=true;
+  setControlsDisabled(true);
+
+  try{
+    const selectedDate=$("startDate").value||getRealDateString();
+    const isToday=selectedDate===getRealDateString();
+
+    let now;
+
+    if(isToday){
+      now=new Date();
+    }else{
+      now=new Date(`${selectedDate}T12:00:00`);
+    }
+
+    calculationStart=now;
+
+    const step=Number($("step").value);
+    const maxOrb=Number($("orb").value);
+
+    const periodStart=new Date(now.getTime()-72*3600000);
+    const totalHours=144;
+    const dates=[];
+
+    for(let hour=0;hour<=totalHours;hour+=step){
+      dates.push(new Date(periodStart.getTime()+hour*3600000));
+    }
+
+    if(dates[dates.length-1].getTime()!==now.getTime()+72*3600000){
+      dates.push(new Date(now.getTime()+72*3600000));
+    }
+
+    samples=[];
+    setStatus("Consultando efemérides de Swiss Ephemeris…");
+
+    for(let i=0;i<dates.length;i+=3){
+      const batch=dates.slice(i,i+3);
+
+      const results=await Promise.all(
+        batch.map(async date=>({
+          datetime:date.toISOString(),
+          planets:await calculateTransit(date.toISOString())
+        }))
+      );
+
+      samples.push(...results);
+      setStatus("Consultando efemérides: "+samples.length+"/"+dates.length);
+    }
+
+    const rows=buildRows(samples,maxOrb);
+    lastRows=rows;
+
+    renderChart(samples,rows,maxOrb,isToday);
+    renderResults(rows);
+
+    setStatus(
+      "Cálculo terminado. "+samples.length+
+      " instantes consultados · "+rows.length+
+      " aspectos presentes en algún momento del periodo.",
+      "success"
+    );
+
+  }catch(error){
+    console.error(error);
+
+    setStatus(
+      "Error: "+(error.message||"No se pudo completar el cálculo."),
+      "error"
+    );
+
+    $("chart").innerHTML='<div class="empty">No se pudo generar la gráfica. Comprueba la conexión con el motor Swiss Ephemeris.</div>';
+    $("results").innerHTML='<div class="empty">No hay resultados disponibles.</div>';
+
+  }finally{
+    calculating=false;
+    setControlsDisabled(false);
+  }
+}
+
+/* EVENTOS DE LOS CONTROLES */
+
+$("calculate").addEventListener("click",calculate);
+
+$("previous").addEventListener("click",()=>navigateDate(-7));
+$("previousDay").addEventListener("click",()=>navigateDate(-1));
+$("nextDay").addEventListener("click",()=>navigateDate(1));
+$("next").addEventListener("click",()=>navigateDate(7));
+
+$("today").addEventListener("click",()=>{
+  if(calculating) return;
+  $("startDate").value=getRealDateString();
+  calculate();
+});
+
+$("startDate").addEventListener("change",()=>{
+  if(calculating) return;
+  if($("startDate").value) calculate();
+});
+
+$("refresh").addEventListener("click",calculate);
+
+$("step").addEventListener("change",()=>{
+  if(calculating) return;
+  if(samples.length) calculate();
+});
+
+$("orb").addEventListener("change",()=>{
+  if(calculating||!samples.length) return;
+
+  lastRows=buildRows(samples,Number($("orb").value));
+
+  renderChart(
+    samples,
+    lastRows,
+    Number($("orb").value),
+    $("startDate").value===getRealDateString()
+  );
+
+  renderResults(lastRows);
+});
+
+$("graphSmoothing").addEventListener("change",()=>{
+  if(calculating) return;
+
+  if(navigator.vibrate){
+    navigator.vibrate(25);
+  }
+
+  if(samples.length){
+    renderChart(
+      samples,
+      lastRows,
+      Number($("orb").value),
+      $("startDate").value===getRealDateString()
+    );
+  }
+});
+
+/* INICIALIZACIÓN */
+
+$("startDate").value=getRealDateString();
+calculate();
+
+</script>
+
+<script type="module" src="https://cdn.jsdelivr.net/npm/glassy-liquid@0.1/dist/glassy-liquid.min.js"></script>
+
+<script>
+document.getElementById("viewport").src="https://oraclead.netlify.app";
+
+const movimientoReducido=window.matchMedia("(prefers-reduced-motion: reduce)");
+
+if(movimientoReducido.matches){
+  alert(
+    "Es posible que las animaciones de tu sistema operativo estén desactivadas.\n\n"+
+    "Esto puede impedir que algunos efectos de movimiento, elasticidad y deformación funcionen correctamente.\n\n"+
+    "Activa las animaciones del sistema para intentar efectuar todas las animaciones de la web."
+  );
+}
+</script>
+
+<script>
+const RSS_URL =
+  "https://www.youtube.com/feeds/videos.xml?channel_id=UCo1KVH5h57fqwYeupDaRUIA";
+
+const grid = document.getElementById("videos-grid");
+
+async function cargarVideos() {
+  try {
+    const url =
+      "https://api.rss2json.com/v1/api.json?rss_url=" +
+      encodeURIComponent(RSS_URL);
+
+    const respuesta = await fetch(url);
+    const datos = await respuesta.json();
+
+    if (datos.status !== "ok") {
+      throw new Error("No se pudo obtener el canal");
+    }
+
+    grid.innerHTML = "";
+
+    datos.items.slice(0, 5).forEach(video => {
+      const id = video.guid.match(
+        /yt:video:([a-zA-Z0-9_-]+)/
+      )?.[1] || video.link.match(
+        /(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]+)/
+      )?.[1];
+
+      if (!id) return;
+
+      const tarjeta = document.createElement("div");
+      tarjeta.className = "video-card";
+
+      tarjeta.innerHTML = `
+        <div class="video-thumb">
+          <img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg"
+               alt="${video.title.replace(/"/g, '&quot;')}"
+               loading="lazy">
+          <div class="play">▶</div>
+        </div>
+        <div class="video-title"></div>
+        <div class="video-date"></div>
+      `;
+
+      tarjeta.querySelector(".video-title").textContent =
+        video.title;
+
+      tarjeta.querySelector(".video-date").textContent =
+        new Date(video.pubDate).toLocaleDateString("es-ES");
+
+      tarjeta.addEventListener("click", () => {
+        tarjeta.querySelector(".video-thumb").innerHTML = `
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1"
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        `;
+      });
+
+      grid.appendChild(tarjeta);
+    });
+
+  } catch (error) {
+    grid.textContent = "No se pudieron cargar los vídeos.";
+    console.error(error);
+  }
+}
+
+cargarVideos();
+</script>
+
+</body>
+</html>
