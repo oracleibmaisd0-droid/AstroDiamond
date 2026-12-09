@@ -533,67 +533,94 @@ function dateInTimeZone(dateString,hour,timezone){
   return new Date(result);
 }
 
-/* Detectar zona horaria mediante IP y obtener hora de Internet */
+
+/* SINCRONIZACIÓN HORARIA MEDIANTE WORLD TIME */
 
 async function initRealClock(){
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 5000);
 
   try{
 
     setStatus(
-      "Detectando zona horaria y sincronizando hora mediante Internet…",
+      "Obteniendo hora y zona horaria mediante Internet…",
       "info"
     );
 
-    const location=await requestJSON(
-      "https://ipapi.co/json/"
+    const response = await fetch(
+      "https://worldtime.timezone.io/api/ip",
+      {
+        cache: "no-store",
+        signal: controller.signal
+      }
     );
 
-    if(!location.timezone){
-      throw new Error("No se pudo detectar la zona horaria mediante IP.");
+    if(!response.ok){
+      throw new Error("Error HTTP: " + response.status);
     }
 
-    const timezone=location.timezone;
+    const datos = await response.json();
 
-    const clock=await requestJSON(
-      "https://worldtimeapi.org/api/timezone/"+
-      encodeURIComponent(timezone)
-    );
-
-    const timestamp=Number(clock.unixtime);
-
-    if(!Number.isFinite(timestamp)){
-      throw new Error("El servidor horario no devolvió una hora válida.");
+    if(!datos.datetime || !datos.timezone){
+      throw new Error("El servidor no ha proporcionado hora o zona horaria.");
     }
 
-    REAL_CLOCK={
-      timezone,
-      serverTime:timestamp,
-      performanceStart:performance.now(),
-      source:"internet"
+    const horaInternet = Date.parse(datos.datetime);
+
+    if(!Number.isFinite(horaInternet)){
+      throw new Error("La hora recibida no es válida.");
+    }
+
+    /* Comprobar que la zona horaria sea válida */
+    new Intl.DateTimeFormat("es-ES", {
+      timeZone: datos.timezone
+    });
+
+    /* Guardar la sincronización */
+    REAL_CLOCK = {
+      timezone: datos.timezone,
+      serverTime: horaInternet / 1000,
+      performanceStart: performance.now(),
+      source: "internet"
     };
 
-    CLOCK_WARNING_MESSAGE="";
+    CLOCK_WARNING_MESSAGE = "";
+
+    console.log("Hora sincronizada mediante Internet:", {
+      hora: datos.datetime,
+      zonaHoraria: datos.timezone,
+      origen: "Internet"
+    });
+
+    clearTimeout(timeout);
 
     return true;
 
   }catch(error){
 
-    console.warn("Error al obtener la hora de Internet:",error);
+    console.warn(
+      "No se pudo sincronizar la hora por Internet. Se utilizará el reloj local.",
+      error
+    );
 
-    REAL_CLOCK={
-      timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-      serverTime:null,
-      performanceStart:null,
-      source:"device"
+    REAL_CLOCK = {
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      serverTime: null,
+      performanceStart: null,
+      source: "device"
     };
 
-    CLOCK_WARNING_MESSAGE=
-      "No ha sido posible obtener la hora o la zona horaria mediante Internet. "+
+    CLOCK_WARNING_MESSAGE =
+      "No ha sido posible obtener la hora mediante Internet. " +
       "Se está utilizando la hora local del dispositivo.";
+
+    clearTimeout(timeout);
 
     return false;
   }
 }
+
 
 /* DETECCIÓN DE VPN, TOR, PROXY Y RELAY */
 
