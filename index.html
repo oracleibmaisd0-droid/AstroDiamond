@@ -466,12 +466,12 @@ const API = "https://swiss-ephemeris-engine.onrender.com";
 
 const PLANETS = [
   "Moon","Sun","Mercury","Venus","Mars",
-  "Jupiter","Saturn","Uranus","Neptune","Pluto"
+  "Jupiter","Saturn","Uranus","Neptune","Pluto","True Node"
 ];
 
 const NAMES = {
   Sun:"Sol",Moon:"Luna",Mercury:"Mercurio",Venus:"Venus",Mars:"Marte",
-  Jupiter:"Júpiter",Saturn:"Saturno",Uranus:"Urano",Neptune:"Neptuno",Pluto:"Plutón"
+  Jupiter:"Júpiter",Saturn:"Saturno",Uranus:"Urano",Neptune:"Neptuno",Pluto:"Plutón","True Node":"Nodo Norte"
 };
 
 const ASPECTS = [
@@ -490,7 +490,7 @@ const ASPECT_COLORS = {
 const PLANET_COLORS = {
   Sun:"#ffff00",Moon:"#ffffff",Mercury:"#ff7f00",Venus:"#00ff00",
   Mars:"#ff0000",Jupiter:"#00ffff",Saturn:"#ff0000",Uranus:"#4d8dff",
-  Neptune:"#ff00ff",Pluto:"#ef5f00"
+  Neptune:"#ff00ff",Pluto:"#ef5f00","True Node":"#7f7f7f"
 };
 
 const PLANET_SYMBOLS = {
@@ -503,7 +503,8 @@ const PLANET_SYMBOLS = {
   Saturn:"https://commons.wikimedia.org/wiki/Special:FilePath/Saturn_symbol.svg",
   Uranus:"https://commons.wikimedia.org/wiki/Special:FilePath/Uranus_monogram.svg",
   Neptune:"https://commons.wikimedia.org/wiki/Special:FilePath/Neptune_symbol.svg",
-  Pluto:"https://upload.wikimedia.org/wikipedia/commons/1/13/Pluto_symbol_%28southern_Europe%29.svg"
+  Pluto:"https://upload.wikimedia.org/wikipedia/commons/1/13/Pluto_symbol_%28southern_Europe%29.svg",
+  "True Node":"https://commons.wikimedia.org/wiki/Special:FilePath/Northnode-symbol.svg"
 };
 
 const ASPECT_SYMBOLS = {
@@ -882,7 +883,8 @@ function readPlanet(map,name){
     Sun:["Sun","sun","Sol"],Moon:["Moon","moon","Luna"],Mercury:["Mercury","mercury"],
     Venus:["Venus","venus"],Mars:["Mars","mars"],Jupiter:["Jupiter","jupiter"],
     Saturn:["Saturn","saturn"],Uranus:["Uranus","uranus"],Neptune:["Neptune","neptune"],
-    Pluto:["Pluto","pluto"]
+    Pluto:["Pluto","pluto"],
+    "True Node":["True Node","true_node","Rahu","rahu","North Node"]
   };
 
   const p=(aliases[name]||[name]).map(key=>map[key]).find(Boolean);
@@ -995,9 +997,9 @@ function svgSymbol(name,x,y,size,type="planet"){
   const source=type==="aspect"?ASPECT_SYMBOLS[name]:PLANET_SYMBOLS[name];
   if(!source) return "";
 
-  const filterId=type==="aspect"
+const filterId=type==="aspect"
     ?"aspect-"+Object.keys(ASPECT_COLORS).indexOf(name)
-    :"planet-"+name;
+    :"planet-"+name.replace(/\s+/g,"-");
 
   return `<image href="${source}" x="${x}" y="${y}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet" filter="url(#${filterId})"/>`;
 }
@@ -1077,9 +1079,10 @@ const centerX=x(markerIndex);
 
   let svg=`<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg"><defs>`;
 
-  Object.entries(PLANET_COLORS).forEach(([planet,color])=>{
-    svg+=createSVGColorFilter("planet-"+planet,color);
-  });
+Object.entries(PLANET_COLORS).forEach(([planet,color])=>{
+    const filterId="planet-"+planet.replace(/\s+/g,"-");
+    svg+=createSVGColorFilter(filterId,color);
+});
 
   Object.entries(aspectColors).forEach(([aspect,color])=>{
     svg+=createSVGColorFilter("aspect-"+Object.keys(ASPECT_COLORS).indexOf(aspect),color);
