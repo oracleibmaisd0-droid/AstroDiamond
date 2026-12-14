@@ -29,9 +29,13 @@ h5{font-size:13px;font-weight:400;text-align:justify;color:var(--muted);margin:0
 p{color:var(--muted);text-align:justify;line-height:1.5}
 a{color:#8fc5ff}
 .panel{
-  position:relative;overflow:visible;background:var(--panel);
-  border:1px solid var(--line);border-radius:15px;padding:18px;margin:16px 0;
-  backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);
+  position:relative;
+  overflow:visible;
+  background:transparent;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:18px;
+  margin:16px 0;
 }
 .logo-header{position:relative;isolation:isolate;display:flow-root;width:100%;padding:20px 0 10px;margin-top:-20px}
 .logo-header:before{content:"";position:absolute;z-index:0;top:0;left:50%;transform:translateX(-50%);width:100vw;height:100%;pointer-events:none;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);mask-image:linear-gradient(to bottom,black 0%,rgba(0,0,0,.8) 45%,rgba(0,0,0,.35) 75%,transparent 100%)}
