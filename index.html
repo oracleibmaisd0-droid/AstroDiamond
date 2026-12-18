@@ -1115,7 +1115,7 @@ const stops=row.points.map(point=>{
 const dateParts=getDateParts(date,REAL_CLOCK.timezone);
 
     svg+=`<line x1="${xx}" y1="${top}" x2="${xx}" y2="${height-bottom}" stroke="#263649" stroke-width="1"/>
-    <text x="${xx}" y="${height-12}" text-anchor="middle" fill="${day===3?"#F5D32F":"#9eafc2"}" font-size="${day===3?18:12}" font-weight="${day===3?700:400}">${dateParts.day}/${dateParts.month}}</text>`;
+    <text x="${xx}" y="${height-12}" text-anchor="middle" fill="${day===3?"#F5D32F":"#9eafc2"}" font-size="${day===3?18:12}" font-weight="${day===3?700:400}">${dateParts.day}/${dateParts.month}</text>`;
   }
 
   rows.forEach((row,rowIndex)=>{
