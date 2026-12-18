@@ -1105,7 +1105,16 @@ const stops=row.points.map(point=>{
     <linearGradient id="retroWhite${index}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="55%" stop-color="#fff" stop-opacity=".25"/><stop offset="100%" stop-color="#fff" stop-opacity=".88"/></linearGradient>`;
   });
 
-  svg+=`<filter id="transitGlow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+svg+=`
+<filter id="transitGlow" x="-80%" y="-80%" width="260%" height="260%">
+  <feGaussianBlur stdDeviation="5" result="blur"/>
+  <feMerge>
+    <feMergeNode in="blur"/>
+    <feMergeNode in="blur"/>
+    <feMergeNode in="SourceGraphic"/>
+  </feMerge>
+</filter>
+</defs>`;
 
   /* Guías verticales y etiquetas de fecha local */
   for(let day=0;day<=6;day++){
@@ -1137,8 +1146,14 @@ const dateParts=getDateParts(date,REAL_CLOCK.timezone);
       return !best||point.orb<best.orb?point:best;
     },null);
 
-    const glowActive=isToday&&!!peakPoint&&Math.abs(peakPoint.index-centerIndex)<=0.5;
+const currentPoint=row.points.reduce((best,point)=>{
+  return !best||
+    Math.abs(point.index-markerIndex)<Math.abs(best.index-markerIndex)
+    ?point:best;
+},null);
 
+const glowActive=isToday&&!!currentPoint&&
+  currentPoint.orb<=0.5;
     let segment=[],previousPoint=null;
 
     function flushSegment(){
@@ -1153,9 +1168,35 @@ const dateParts=getDateParts(date,REAL_CLOCK.timezone);
       svg+=`<path d="${area}" fill="url(#direct${rowIndex})" stroke="none"/>
       <path d="${area}" fill="url(#retroWhite${rowIndex})" mask="url(#retroMask${rowIndex})" stroke="none"/>`;
 
-      if(glowActive){
-        svg+=`<path d="${path}" fill="none" stroke="${color}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#transitGlow)" opacity="1"/>`;
-      }
+// Resplandor progresivo a lo largo de todo el tránsito.
+// Resplandor progresivo a lo largo de todo el tránsito.
+if(glowActive) {
+
+  const glowGradientId = `glowFade-${rowIndex}`;
+
+  svg+=`
+    <defs>
+      <linearGradient id="${glowGradientId}"
+        x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.03"/>
+        <stop offset="20%" stop-color="${color}" stop-opacity="0.25"/>
+        <stop offset="50%" stop-color="${color}" stop-opacity="1"/>
+        <stop offset="80%" stop-color="${color}" stop-opacity="0.25"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0.03"/>
+      </linearGradient>
+    </defs>
+
+    <path
+      d="${path}"
+      fill="none"
+      stroke="url(#${glowGradientId})"
+      stroke-width="8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      filter="url(#transitGlow)"
+      opacity="1"/>
+  `;
+}
 
       segment.forEach(point=>{
         if(point.orb<0.01){
