@@ -1036,7 +1036,7 @@ function buildCurvePath(segment,x,py,style){
   return path;
 }
 
-function renderChart(data,rows,maxOrb,isToday){
+function renderChart(data,rows,maxOrb,isToday,selectedDate){
   if(!rows.length){
     $("chart").innerHTML='<div class="empty">No hay aspectos dentro del orbe seleccionado durante estos siete días.</div>';
     return;
@@ -1047,30 +1047,67 @@ function renderChart(data,rows,maxOrb,isToday){
   const height=top+rows.length*rowHeight+bottom;
 const x=i=>left+i/(data.length-1)*plotWidth;
 
-/* Posición de referencia: 12:00 */
-const centerIndex=72/Number($("step").value);
+/* Posición central: 12:00 del día consultado */
+const targetNoon = dateInTimeZone(
+  selectedDate,
+  12,
+  REAL_CLOCK.timezone
+).getTime();
+
+const centerIndex = data.reduce((closest, sample, index) => {
+  const currentDiff = Math.abs(
+    new Date(sample.datetime).getTime() - targetNoon
+  );
+
+  const closestDiff = Math.abs(
+    new Date(data[closest].datetime).getTime() - targetNoon
+  );
+
+  return currentDiff < closestDiff ? index : closest;
+}, 0);
+
+/* Posición temporal de las líneas roja y azul */
+const stepHours = Number($("step").value);
+const hoursPerDay = 24 / stepHours;
+
+const selectedNoon = dateInTimeZone(
+  selectedDate,
+  12,
+  REAL_CLOCK.timezone
+);
+
+const selectedDayStart = dateInTimeZone(
+  selectedDate,
+  0,
+  REAL_CLOCK.timezone
+);
+
+const blueIndex =
+  (selectedNoon.getTime() - selectedDayStart.getTime()) /
+  (stepHours * 3600000) +
+  72 / stepHours;
 
 /* Posición de la hora real para el día actual */
-let currentIndex=centerIndex;
+let currentIndex = centerIndex;
 
 if(isToday){
+  const now = getRealNow();
 
-  const now=getRealNow();
-
-  const todayStart=dateInTimeZone(
+  const todayStart = dateInTimeZone(
     getRealDateString(),
     0,
     REAL_CLOCK.timezone
   );
 
-  currentIndex=(now.getTime()-todayStart.getTime())/
-    (Number($("step").value)*3600000)+
-    72/Number($("step").value);
+  currentIndex =
+    (now.getTime() - todayStart.getTime()) /
+    (stepHours * 3600000) +
+    72 / stepHours;
 }
 
 /* Coordenada de la línea roja o azul */
-const markerIndex=isToday?currentIndex:centerIndex;
-const centerX=x(markerIndex);
+const markerIndex = isToday ? currentIndex : blueIndex;
+const centerX = x(markerIndex);
 
   const aspectColors={
     "Conjunción":"#F5D32F","Oposición":"#F28C28","Cuadratura":"#E53935",
@@ -1370,7 +1407,7 @@ if(isToday){
     const rows=buildRows(samples,maxOrb);
     lastRows=rows;
 
-    renderChart(samples,rows,maxOrb,isToday);
+renderChart(samples,rows,maxOrb,isToday,selectedDate);
     renderResults(rows);
 
 const vpnResult=await vpnCheckPromise;
@@ -1446,12 +1483,13 @@ $("orb").addEventListener("change",()=>{
 
   lastRows=buildRows(samples,Number($("orb").value));
 
-  renderChart(
-    samples,
-    lastRows,
-    Number($("orb").value),
-    $("startDate").value===getRealDateString()
-  );
+renderChart(
+  samples,
+  lastRows,
+  Number($("orb").value),
+  $("startDate").value===getRealDateString(),
+  $("startDate").value
+);
 
   renderResults(lastRows);
 });
@@ -1464,12 +1502,13 @@ $("graphSmoothing").addEventListener("change",()=>{
   }
 
   if(samples.length){
-    renderChart(
-      samples,
-      lastRows,
-      Number($("orb").value),
-      $("startDate").value===getRealDateString()
-    );
+renderChart(
+  samples,
+  lastRows,
+  Number($("orb").value),
+  $("startDate").value===getRealDateString(),
+  $("startDate").value
+);
   }
 });
 
